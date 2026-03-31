@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSCR Calculator – Debt Service Coverage Ratio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean: #0a3d62;
+    --teal: #1a6b7c;
+    --gold: #c8912a;
+    --gold-light: #f0c060;
+    --sand: #f5f0e8;
+    --sand-mid: #ede5d5;
+    --white: #ffffff;
+    --text-dark: #1a1a2e;
+    --text-mid: #3d4a5c;
+    --text-light: #6b7a8d;
+    --success: #1e8a5e;
+    --success-bg: #e6f7f0;
+    --warn: #b85c00;
+    --warn-bg: #fff3e0;
+    --danger: #c0392b;
+    --danger-bg: #fdecea;
+    --radius: 14px;
+    --shadow: 0 8px 32px rgba(10,61,98,0.10);
+    --shadow-card: 0 2px 12px rgba(10,61,98,0.07);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--ocean) 0%, var(--teal) 100%);
+    padding: 48px 24px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  header p {
+    color: rgba(255,255,255,0.78);
+    font-size: 1rem;
+    font-weight: 300;
+    max-width: 520px;
+    margin: 0 auto;
+    position: relative;
+    line-height: 1.6;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--white);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 900px;
+    margin: -28px auto 48px;
+    padding: 0 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    color: var(--ocean);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--sand-mid);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon {
+    width: 32px; height: 32px;
+    background: var(--ocean);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-title .icon svg { width: 16px; height: 16px; fill: white; }
+
+  /* LOAN TYPE TOGGLE */
+  .loan-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 0;
+  }
+  .toggle-btn {
+    border: 2px solid var(--sand-mid);
+    background: var(--sand);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .toggle-btn.active {
+    border-color: var(--ocean);
+    background: rgba(10,61,98,0.05);
+  }
+  .toggle-btn .t-label {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    display: block;
+  }
+  .toggle-btn .t-sub {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    margin-top: 3px;
+    display: block;
+  }
+
+  /* FORM GRID */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+  }
+  .form-full { grid-column: 1 / -1; }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  /* SLIDER STYLES */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--sand-mid);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--ocean);
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px var(--ocean);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .slider-val {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ocean);
+    min-width: 70px;
+    text-align: right;
+    background: var(--sand);
+    border: 1px solid var(--sand-mid);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .slider-range {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  /* TERM BUTTONS */
+  .btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .term-btn {
+    padding: 7px 14px;
+    border: 2px solid var(--sand-mid);
+    background: var(--sand);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .term-btn.active {
+    border-color: var(--ocean);
+    background: var(--ocean);
+    color: white;
+  }
+
+  /* COMPUTED DISPLAY (non-editable) */
+  .computed {
+    background: var(--sand);
+    border: 1px solid var(--sand-mid);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ocean);
+    font-variant-numeric: tabular-nums;
+  }
+  .computed.readonly { color: var(--text-mid); }
+
+  /* IO PERIOD (shown only for IO loan type) */
+  #io-period-field { display: none; }
+
+  /* RESULTS CARD */
+  .results-card {
+    background: linear-gradient(135deg, var(--ocean) 0%, var(--teal) 100%);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px;
+    margin-bottom: 20px;
+    color: white;
+  }
+  .results-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    margin-bottom: 24px;
+    opacity: 0.9;
+  }
+
+  .dscr-big {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .dscr-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3rem, 8vw, 5rem);
+    line-height: 1;
+    color: var(--gold-light);
+    display: block;
+  }
+  .dscr-label {
+    font-size: 0.85rem;
+    opacity: 0.7;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .qual-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 12px;
+    letter-spacing: 0.04em;
+  }
+  .qual-badge.great { background: var(--success-bg); color: var(--success); }
+  .qual-badge.ok { background: var(--warn-bg); color: var(--warn); }
+  .qual-badge.bad { background: var(--danger-bg); color: var(--danger); }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 480px) { .results-grid { grid-template-columns: 1fr; } }
+
+  .result-item {
+    background: rgba(255,255,255,0.10);
+    border-radius: 10px;
+    padding: 16px;
+    backdrop-filter: blur(4px);
+  }
+  .result-item .r-label {
+    font-size: 0.75rem;
+    opacity: 0.65;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .result-item .r-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-item .r-value.pos { color: var(--gold-light); }
+  .result-item .r-value.neg { color: #ff7675; }
+
+  /* TIPS */
+  .tips-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 24px 32px;
+    border-left: 4px solid var(--gold);
+  }
+  .tips-card h3 {
+    font-family: 'DM Serif Display', serif;
+    color: var(--ocean);
+    margin-bottom: 14px;
+    font-size: 1.1rem;
+  }
+  .tips-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .tips-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    line-height: 1.5;
+  }
+  .tip-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+  .tips-list strong { color: var(--text-dark); }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 0.78rem;
+    color: var(--text-light);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Free Tool</div>
+  <h1>DSCR Loan Calculator</h1>
+  <p>Calculate Debt Service Coverage Ratio for Investment Properties — Determine Loan Qualification Instantly</p>
+</header>
+
+<div class="container">
+
+  <!-- Loan Type -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+      Loan Type
+    </div>
+    <div class="loan-toggle">
+      <button class="toggle-btn active" id="btn-standard" onclick="setLoanType('standard')">
+        <span class="t-label">Standard DSCR</span>
+        <span class="t-sub">30-Year Amortization</span>
+      </button>
+      <button class="toggle-btn" id="btn-io" onclick="setLoanType('io')">
+        <span class="t-label">Interest Only</span>
+        <span class="t-sub">5–10 Year IO Period</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Property Information -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+      Property Information
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Property Value</label>
+        <div class="slider-row">
+          <input type="range" id="prop-val" min="50000" max="2000000" step="5000" value="200000" oninput="calc()">
+          <span class="slider-val" id="prop-val-disp">$200,000</span>
+        </div>
+        <div class="slider-range"><span>$50K</span><span>$2M</span></div>
+      </div>
+      <div class="field">
+        <label>Loan Amount</label>
+        <div class="slider-row">
+          <input type="range" id="loan-amt" min="25000" max="1600000" step="5000" value="160000" oninput="calc()">
+          <span class="slider-val" id="loan-amt-disp">$160,000</span>
+        </div>
+        <div class="slider-range"><span>$25K</span><span>$1.6M</span></div>
+      </div>
+      <div class="field">
+        <label>LTV Ratio</label>
+        <div class="computed readonly" id="ltv-disp">80.00%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Income -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div>
+      Monthly Income
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Monthly Rent</label>
+        <div class="slider-row">
+          <input type="range" id="rent" min="500" max="10000" step="50" value="2000" oninput="calc()">
+          <span class="slider-val" id="rent-disp">$2,000</span>
+        </div>
+        <div class="slider-range"><span>$500</span><span>$10K</span></div>
+      </div>
+      <div class="field">
+        <label>Vacancy Rate</label>
+        <div class="slider-row">
+          <input type="range" id="vacancy" min="0" max="25" step="0.5" value="5" oninput="calc()">
+          <span class="slider-val" id="vacancy-disp">5.0%</span>
+        </div>
+        <div class="slider-range"><span>0%</span><span>25%</span></div>
+      </div>
+      <div class="field">
+        <label>Effective Monthly Rent</label>
+        <div class="computed" id="eff-rent-disp">$1,900</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loan Terms -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg></div>
+      Loan Terms
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Interest Rate</label>
+        <div class="slider-row">
+          <input type="range" id="rate" min="3" max="15" step="0.1" value="7.5" oninput="calc()">
+          <span class="slider-val" id="rate-disp">7.5%</span>
+        </div>
+        <div class="slider-range"><span>3%</span><span>15%</span></div>
+      </div>
+      <div class="field">
+        <label>Loan Term</label>
+        <div class="btn-group" id="term-group">
+          <button class="term-btn active" data-val="30" onclick="setTerm(30)">30 Yr</button>
+          <button class="term-btn" data-val="25" onclick="setTerm(25)">25 Yr</button>
+          <button class="term-btn" data-val="20" onclick="setTerm(20)">20 Yr</button>
+          <button class="term-btn" data-val="15" onclick="setTerm(15)">15 Yr</button>
+        </div>
+      </div>
+      <div class="field" id="io-period-field">
+        <label>Interest Only Period</label>
+        <div class="btn-group" id="io-group">
+          <button class="term-btn active" data-val="5" onclick="setIOPeriod(5)">5 Yr</button>
+          <button class="term-btn" data-val="10" onclick="setIOPeriod(10)">10 Yr</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Expenses -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+      Monthly Expenses (PITIA)
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Principal &amp; Interest</label>
+        <div class="computed" id="pi-disp">$0.00</div>
+      </div>
+      <div class="field">
+        <label>Property Taxes</label>
+        <div class="slider-row">
+          <input type="range" id="taxes" min="0" max="2000" step="25" value="300" oninput="calc()">
+          <span class="slider-val" id="taxes-disp">$300</span>
+        </div>
+        <div class="slider-range"><span>$0</span><span>$2K</span></div>
+      </div>
+      <div class="field">
+        <label>Insurance</label>
+        <div class="slider-row">
+          <input type="range" id="insurance" min="0" max="1000" step="25" value="150" oninput="calc()">
+          <span class="slider-val" id="insurance-disp">$150</span>
+        </div>
+        <div class="slider-range"><span>$0</span><span>$1K</span></div>
+      </div>
+      <div class="field">
+        <label>Association Dues</label>
+        <div class="slider-row">
+          <input type="range" id="hoa" min="0" max="1000" step="25" value="0" oninput="calc()">
+          <span class="slider-val" id="hoa-disp">$0</span>
+        </div>
+        <div class="slider-range"><span>$0</span><span>$1K</span></div>
+      </div>
+      <div class="field">
+        <label>Total PITIA</label>
+        <div class="computed" id="pitia-disp">$0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-card">
+    <div class="results-title">📊 Your DSCR Results</div>
+    <div class="dscr-big">
+      <span class="dscr-number" id="dscr-num">—</span>
+      <div class="dscr-label">Debt Service Coverage Ratio</div>
+      <div id="qual-badge-wrap" style="margin-top:12px"></div>
+    </div>
+    <div class="results-grid">
+      <div class="result-item">
+        <div class="r-label">Monthly Cash Flow</div>
+        <div class="r-value pos" id="cf-month">$0</div>
+      </div>
+      <div class="result-item">
+        <div class="r-label">Annual Cash Flow</div>
+        <div class="r-value pos" id="cf-year">$0</div>
+      </div>
+      <div class="result-item">
+        <div class="r-label">Cash-on-Cash Return</div>
+        <div class="r-value pos" id="coc">0.00%</div>
+      </div>
+      <div class="result-item">
+        <div class="r-label">Loan Qualification</div>
+        <div class="r-value" id="qual-text">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips -->
+  <div class="tips-card">
+    <h3>💡 DSCR Calculator Tips</h3>
+    <ul class="tips-list">
+      <li><span class="tip-dot"></span><div><strong>DSCR ≥ 1.25:</strong> Considered a great return — most lenders offer more favorable terms.</div></li>
+      <li><span class="tip-dot"></span><div><strong>DSCR = 1.0:</strong> Typical ratio most lenders want for standard DSCR rates.</div></li>
+      <li><span class="tip-dot"></span><div><strong>DSCR &lt; 1.0:</strong> Property will lose money monthly. Some lenders won't lend; others offer worse terms.</div></li>
+      <li><span class="tip-dot"></span><div><strong>Higher DSCR:</strong> Better loan terms and easier approval.</div></li>
+      <li><span class="tip-dot"></span><div><strong>Vacant Properties:</strong> Many lenders use 90% of appraised rent.</div></li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  DSCR Calculator — Standalone Export &nbsp;|&nbsp; For informational purposes only. Not financial advice.
+</footer>
+
+<script>
+  let loanType = 'standard';
+  let loanTerm = 30;
+  let ioPeriod = 5;
+
+  function setLoanType(t) {
+    loanType = t;
+    document.getElementById('btn-standard').classList.toggle('active', t === 'standard');
+    document.getElementById('btn-io').classList.toggle('active', t === 'io');
+    document.getElementById('io-period-field').style.display = t === 'io' ? 'flex' : 'none';
+    calc();
+  }
+
+  function setTerm(v) {
+    loanTerm = v;
+    document.querySelectorAll('#term-group .term-btn').forEach(b => b.classList.toggle('active', +b.dataset.val === v));
+    calc();
+  }
+
+  function setIOPeriod(v) {
+    ioPeriod = v;
+    document.querySelectorAll('#io-group .term-btn').forEach(b => b.classList.toggle('active', +b.dataset.val === v));
+    calc();
+  }
+
+  function fmt$(n) { return n < 0 ? '-$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) : '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function fmt$0(n) { return n < 0 ? '-$' + Math.round(Math.abs(n)).toLocaleString('en-US') : '$' + Math.round(n).toLocaleString('en-US'); }
+  function fmtPct(n) { return n.toFixed(2) + '%'; }
+
+  function calc() {
+    const propVal = +document.getElementById('prop-val').value;
+    const loanAmt = +document.getElementById('loan-amt').value;
+    const rent = +document.getElementById('rent').value;
+    const vacancy = +document.getElementById('vacancy').value;
+    const rate = +document.getElementById('rate').value;
+    const taxes = +document.getElementById('taxes').value;
+    const insurance = +document.getElementById('insurance').value;
+    const hoa = +document.getElementById('hoa').value;
+
+    // Display slider values
+    document.getElementById('prop-val-disp').textContent = '$' + Math.round(propVal).toLocaleString('en-US');
+    document.getElementById('loan-amt-disp').textContent = '$' + Math.round(loanAmt).toLocaleString('en-US');
+    document.getElementById('rent-disp').textContent = '$' + Math.round(rent).toLocaleString('en-US');
+    document.getElementById('vacancy-disp').textContent = vacancy.toFixed(1) + '%';
+    document.getElementById('rate-disp').textContent = rate.toFixed(1) + '%';
+    document.getElementById('taxes-disp').textContent = '$' + Math.round(taxes).toLocaleString('en-US');
+    document.getElementById('insurance-disp').textContent = '$' + Math.round(insurance).toLocaleString('en-US');
+    document.getElementById('hoa-disp').textContent = '$' + Math.round(hoa).toLocaleString('en-US');
+
+    // Computed values
+    const ltv = propVal > 0 ? (loanAmt / propVal * 100) : 0;
+    document.getElementById('ltv-disp').textContent = ltv.toFixed(2) + '%';
+
+    const effRent = rent * (1 - vacancy / 100);
+    document.getElementById('eff-rent-disp').textContent = fmt$0(effRent);
+
+    // Monthly payment
+    const mr = rate / 100 / 12;
+    let pi = 0;
+    if (loanType === 'io') {
+      pi = loanAmt * mr;
+    } else {
+      if (mr === 0) {
+        pi = loanAmt / (loanTerm * 12);
+      } else {
+        const n = loanTerm * 12;
+        pi = loanAmt * (mr * Math.pow(1 + mr, n)) / (Math.pow(1 + mr, n) - 1);
+      }
+    }
+
+    document.getElementById('pi-disp').textContent = fmt$(pi);
+
+    const pitia = pi + taxes + insurance + hoa;
+    document.getElementById('pitia-disp').textContent = fmt$(pitia);
+
+    // DSCR
+    const dscr = pitia > 0 ? effRent / pitia : 0;
+    document.getElementById('dscr-num').textContent = pitia > 0 ? dscr.toFixed(2) : '—';
+
+    // Cash flow
+    const cfMonthly = effRent - pitia;
+    const cfAnnual = cfMonthly * 12;
+    const downPayment = propVal - loanAmt;
+    const coc = downPayment > 0 ? (cfAnnual / downPayment * 100) : 0;
+
+    const cfMonEl = document.getElementById('cf-month');
+    const cfYrEl = document.getElementById('cf-year');
+    const cocEl = document.getElementById('coc');
+
+    cfMonEl.textContent = fmt$0(cfMonthly);
+    cfMonEl.className = 'r-value ' + (cfMonthly >= 0 ? 'pos' : 'neg');
+    cfYrEl.textContent = fmt$0(cfAnnual);
+    cfYrEl.className = 'r-value ' + (cfAnnual >= 0 ? 'pos' : 'neg');
+    cocEl.textContent = fmtPct(coc);
+    cocEl.className = 'r-value ' + (coc >= 0 ? 'pos' : 'neg');
+
+    // Qualification
+    let qualText, badgeClass, badgeIcon;
+    if (!pitia) { qualText = '—'; badgeClass = ''; badgeIcon = ''; }
+    else if (dscr >= 1.25) { qualText = 'Excellent — Qualified'; badgeClass = 'great'; badgeIcon = '✅'; }
+    else if (dscr >= 1.0) { qualText = 'Qualified'; badgeClass = 'ok'; badgeIcon = '🟡'; }
+    else { qualText = 'Not Qualified'; badgeClass = 'bad'; badgeIcon = '❌'; }
+
+    document.getElementById('qual-text').textContent = qualText;
+
+    const wrap = document.getElementById('qual-badge-wrap');
+    if (badgeClass) {
+      wrap.innerHTML = `<span class="qual-badge ${badgeClass}">${badgeIcon} ${qualText}</span>`;
+    } else {
+      wrap.innerHTML = '';
+    }
+  }
+
+  // Initial calculation
+  calc();
+</script>
+</body>
+</html>
